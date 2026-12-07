@@ -28,7 +28,7 @@ REQUIRED = (
     'skills/f1-work/SKILL.md', 'skills/f1-work/agents/openai.yaml',
     'skills/f1-work/references/task-record.md',
     'skills/f1-work/references/examples.md',
-    'scripts/check_gates.py', '.f1/gates.yml.example',
+    'scripts/check_gates.py', '.f1/gates.json.example',
 )
 
 

@@ -84,12 +84,31 @@ Auto-merge is authorized ONLY when ALL of these hold:
 
 ## Merge execution
 
-When authorized to merge:
-- Use the platform merge API (`gh pr merge` with pinned head SHA)
-- Never direct push to main
-- Never force-push
-- Never delete data
-- Never touch production environment or deploy settings
+Before merging, run the mechanical check:
+
+```bash
+python3 scripts/check_gates.py --merge-check --base main
+```
+
+This command exits 0 ONLY if:
+- Config sets `auto_merge: true`
+- No gates are touched
+- Declared gates match actual (if --declared was used)
+
+Any non-zero exit means stop - do not merge.
+
+When the check passes, merge via platform API:
+
+```bash
+gh pr merge --merge --match-head-commit <exact-sha>
+```
+
+Never:
+- Direct push to main
+- Force-push
+- Delete data
+- Touch production environment or deploy settings
+- Merge without citing --merge-check output
 
 Stop and report when:
 - Plan blocked or scope expanded beyond safe fix
