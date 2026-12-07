@@ -18,6 +18,7 @@ REQUIRED = (
     'skills/f1/references/design-diagrams.md',
     'skills/f1/references/ui-ux-research.md', 'skills/f1/references/ui-ux-review.md',
     'skills/f1/references/pr-preview-verification.md',
+    'skills/f1/references/autopilot.md',
     'skills/f1/references/hosts.md', 'skills/f1/references/integrations.md',
     'skills/f1/references/roles/planner.md',
     'skills/f1/references/roles/implementer.md',
@@ -27,6 +28,7 @@ REQUIRED = (
     'skills/f1-work/SKILL.md', 'skills/f1-work/agents/openai.yaml',
     'skills/f1-work/references/task-record.md',
     'skills/f1-work/references/examples.md',
+    'scripts/check_gates.py', '.f1/gates.yml.example',
 )
 
 
@@ -67,7 +69,11 @@ def validate(root):
         for target in re.findall(r'\]\(([^)]+)\)', path.read_text()):
             if re.match(r'[a-z][a-z0-9+.-]*:', target, re.I) or target.startswith('#'):
                 continue
-            local = (path.parent / target.split('#', 1)[0]).resolve()
+            # Split off anchor/fragment
+            target_path = target.split('#', 1)[0]
+            if not target_path:  # Just an anchor like #section
+                continue
+            local = (path.parent / target_path).resolve()
             if not local.is_relative_to(root) or not local.exists():
                 raise ValueError(f'Invalid local resource in {path.relative_to(root)}: {target}')
     return len(files)

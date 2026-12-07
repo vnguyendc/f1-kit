@@ -172,6 +172,85 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue((home / '.codex/skills/f1/references/roles/planner.md').is_file())
             self.assertTrue((home / '.codex/skills/f1-work/references/task-record.md').is_file())
+    
+    def test_contract_contains_required_rules(self):
+        """Contract must contain sensitive data, merge policy, and autopilot references."""
+        contract = (ROOT / 'skills/f1/references/contract.md').read_text()
+        
+        # Sensitive data section
+        self.assertIn('## Sensitive data', contract)
+        self.assertIn('synthetic or nonsensitive data', contract.lower())
+        self.assertIn('never put phi', contract.lower())
+        self.assertIn('patient data', contract.lower())
+        
+        # Merge policy
+        self.assertIn('merge', contract.lower())
+        self.assertIn('autopilot', contract.lower())
+        self.assertIn('never force-push', contract.lower())
+        
+        # Autopilot conditions
+        self.assertIn('auto_merge', contract)
+        self.assertIn('gates', contract.lower())
+    
+    def test_roles_reference_sensitive_data_policy(self):
+        """Planner and verifier must reference sensitive data policy."""
+        planner = (ROOT / 'skills/f1/references/roles/planner.md').read_text()
+        verifier = (ROOT / 'skills/f1/references/roles/verifier.md').read_text()
+        
+        self.assertIn('sensitive data policy', planner.lower())
+        self.assertIn('contract.md#sensitive-data', planner)
+        
+        self.assertIn('sensitive data policy', verifier.lower())
+        self.assertIn('contract.md#sensitive-data', verifier)
+    
+    def test_planner_contains_short_plan_guidance(self):
+        """Planner must reference short plans for bounded work."""
+        planner = (ROOT / 'skills/f1/references/roles/planner.md').read_text()
+        self.assertIn('short plan', planner.lower())
+        self.assertIn('bounded', planner.lower())
+    
+    def test_planner_declares_gates_in_autopilot(self):
+        """Planner must declare gates when in autopilot mode."""
+        planner = (ROOT / 'skills/f1/references/roles/planner.md').read_text()
+        self.assertIn('autopilot', planner.lower())
+        self.assertIn('declare which gates', planner.lower())
+        self.assertIn('check_gates.py', planner)
+    
+    def test_bug_fix_requires_before_after_evidence(self):
+        """Implementer must require before-and-after evidence for bug fixes."""
+        implementer = (ROOT / 'skills/f1/references/roles/implementer.md').read_text()
+        self.assertIn('bug-fix evidence', implementer.lower())
+        self.assertIn('before', implementer.lower())
+        self.assertIn('after', implementer.lower())
+        self.assertIn('original revision', implementer.lower())
+    
+    def test_deployer_handles_autopilot_merge(self):
+        """Deployer must handle autopilot merge with conditions."""
+        deployer = (ROOT / 'skills/f1/references/roles/deployer.md').read_text()
+        self.assertIn('autopilot merge', deployer.lower())
+        self.assertIn('auto_merge: true', deployer)
+        self.assertIn('check_gates.py', deployer)
+        self.assertIn('zero gates', deployer.lower())
+    
+    def test_autopilot_reference_exists_and_complete(self):
+        """Autopilot reference must exist and cover gates."""
+        autopilot = (ROOT / 'skills/f1/references/autopilot.md').read_text()
+        
+        # Must define all gate categories
+        self.assertIn('ui/ux gate', autopilot.lower())
+        self.assertIn('patient-data', autopilot.lower())
+        self.assertIn('auth and secrets', autopilot.lower())
+        self.assertIn('deploy and infrastructure', autopilot.lower())
+        
+        # Must define merge conditions
+        self.assertIn('merge conditions', autopilot.lower())
+        self.assertIn('auto_merge: true', autopilot)
+        self.assertIn('green', autopilot.lower())
+        self.assertIn('p0/p1', autopilot.lower())
+        
+        # Must define stop conditions
+        self.assertIn('stop', autopilot.lower())
+        self.assertIn('gate', autopilot.lower())
 
 
 if __name__ == '__main__':

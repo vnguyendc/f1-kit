@@ -38,10 +38,12 @@ For the full plan, use the [planning document template](../plan-template.md#full
 - Task breakdown: ordered, bounded tasks with dependencies, likely files, requirement IDs, and verification seams.
 - Validation and delivery: test strategy, workspace/revision, PR target, required checks, and known CI/preview effects.
 
-For either format, record a plan revision so approval refers to a specific version. Keep secrets and sensitive records out of the document and its visuals.
+For either format, record a plan revision so approval refers to a specific version. Follow the [sensitive data policy](../contract.md#sensitive-data) for all planning documents and artifacts.
 
 ## G1 handoff
 
 Link the saved plan and identify its revision, implementation workspace/branch, and PR target. For a short plan, the four bullets are the handoff. For a full plan, summarize the proposed design, tradeoffs, evidence, and any open decisions.
+
+**Autopilot gate check:** When running in [autopilot mode](../autopilot.md), declare which gates this plan touches (ui_ux, patient_data, auth_secrets, deploy_infra, or none). Run `scripts/check_gates.py` on the anticipated changes to verify. If any gate will be touched, stop at G1 for human approval and provide the proposed change with context. Only non-gated changes proceed automatically.
 
 If the human has explicitly directed the specific fix and its scope and target are clear, record that instruction and continue within its authority. Otherwise, present the new plan for G1 and await approval. Resolve material scope changes with the human.

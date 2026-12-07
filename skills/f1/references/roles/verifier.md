@@ -19,7 +19,7 @@ When a separate agent is used, it should receive the approved plan and candidate
 
 ## Content-driven UI and environment parity
 
-For UI supplied by a CMS, configuration, or remote data, identify what actually supplies the rendered content in each tested environment: source record/version, published state, flags, cache/refresh state, and candidate revision where observable. Compare the affected content and behavior with the approved requirement; a fuller local fixture cannot certify a hosted page using an older or sparse source. Use authorized synthetic or nonsensitive data; do not modify production content to make a check pass.
+For UI supplied by a CMS, configuration, or remote data, identify what actually supplies the rendered content in each tested environment: source record/version, published state, flags, cache/refresh state, and candidate revision where observable. Compare the affected content and behavior with the approved requirement; a fuller local fixture cannot certify a hosted page using an older or sparse source. Follow the [sensitive data policy](../contract.md#sensitive-data); do not modify production content to make a check pass.
 
 Inspect realistic populated and empty/partial content at relevant desktop and mobile widths. Assess heading scale relative to body content, hierarchy, useful detail, and completeness as well as clipping and interaction. Apply the existing [UI/UX review](../ui-ux-review.md); producing a screenshot is not reviewing it. Record the actual content source and findings with the evidence.
 

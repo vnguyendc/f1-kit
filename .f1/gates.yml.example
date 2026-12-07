@@ -1,0 +1,63 @@
+# F1 Autopilot Gate Configuration
+#
+# Gates are categories of changes that require human review before merge,
+# even in autopilot mode. Each gate has a list of glob patterns.
+#
+# When auto_merge is false (default), all PRs stop for human review.
+# When auto_merge is true, PRs that touch gated paths stop; others may auto-merge
+# if all conditions are met (green CI, zero P0/P1 findings, etc.).
+
+# Enable or disable auto-merge (default: false)
+auto_merge: false
+
+# Define gates with glob patterns
+gates:
+  # UI/UX changes: user-visible screens, components, styles, copy, images
+  ui_ux:
+    - 'app/**/*.tsx'
+    - 'app/**/*.jsx'
+    - 'components/**/*'
+    - 'pages/**/*'
+    - 'src/components/**/*'
+    - 'src/pages/**/*'
+    - '**/*.css'
+    - '**/*.scss'
+    - '**/*.module.css'
+    - 'public/**/*.{png,jpg,svg,webp}'
+    - '**/copy.ts'
+    - '**/metadata.ts'
+  
+  # Patient data paths: forms, intake, EHR integrations, patient records
+  patient_data:
+    - 'lib/patient/**/*'
+    - 'api/patients/**/*'
+    - 'api/intake/**/*'
+    - 'lib/ehr/**/*'
+    - 'lib/integrations/**/*'
+    - 'api/forms/**/*'
+    - 'services/patient/**/*'
+    - 'models/patient.ts'
+    - 'models/intake.ts'
+  
+  # Auth and secrets: login, sessions, permissions, API keys, env vars
+  auth_secrets:
+    - 'middleware/auth.ts'
+    - 'lib/auth/**/*'
+    - 'api/auth/**/*'
+    - 'lib/session/**/*'
+    - 'lib/permissions/**/*'
+    - '.env*'
+    - 'config/secrets.ts'
+    - 'lib/api-keys.ts'
+  
+  # Deploy and infrastructure: config, CI, containers, IaC, security headers
+  deploy_infra:
+    - 'vercel.json'
+    - 'next.config.*'
+    - '.github/workflows/**/*'
+    - 'Dockerfile*'
+    - 'docker-compose*.yml'
+    - 'terraform/**/*'
+    - 'infrastructure/**/*'
+    - 'k8s/**/*'
+    - 'lib/csp.ts'
