@@ -31,6 +31,11 @@ DEFAULT_GATES = {
         '**/content/**',
         '**/copy.{ts,js}',
         '**/metadata.{ts,js}',
+        # SEO and website metadata
+        '**/sitemap.{ts,js,xml}',
+        '**/robots.{ts,js,txt}',
+        '**/opengraph-image*',
+        '**/manifest.{ts,json}',
     ],
     'patient_data': [
         # Patient data uses keyword matching, not globs
@@ -56,6 +61,16 @@ DEFAULT_GATES = {
         '**/infrastructure/**',
         '**/k8s/**',
         '**/csp.{ts,js}',
+    ],
+    'data_egress': [
+        # Analytics, telemetry, tracking, API routes
+        '**/analytics*',
+        '**/telemetry*',
+        '**/tracking*',
+        '**/instrumentation*',
+        '**/app/api/**',
+        '**/pages/api/**',
+        '**/route.{ts,js}',
     ]
 }
 
@@ -74,6 +89,39 @@ SECRET_CONTENT_PATTERNS = [
     r'\bAuthorization\s*:',
     r'\bset-cookie\s*:',
     r'\bsession\s*[:=]',
+]
+
+# Content patterns that trip data_egress gate
+DATA_EGRESS_PATTERNS = [
+    # Analytics and telemetry SDKs
+    r'\bposthog\.',
+    r'\bgtag\(',
+    r'\bdataLayer\.',
+    r'\bsegment\.',
+    r'\bmixpanel\.',
+    r'\bamplitude\.',
+    r'@vercel/analytics',
+    r'\bSentry\.',
+    r'\bdatadog\.',
+    r'\bhotjar\.',
+    r'\bclarity\.',
+    # AI SDKs
+    r'\bopenai\.',
+    r'\banthropic\.',
+    r'@ai-sdk',
+    r'\bgenerativeai\.',
+    r'\bbedrock\.',
+    # External HTTP calls (fetch/axios/got with http(s) URLs or variables)
+    r'\bfetch\s*\(\s*[\'"`]https?://',
+    r'\bfetch\s*\(\s*\w+',  # fetch with variable
+    r'\baxios\.',
+    r'\bgot\(',
+]
+
+# Content patterns that trip ui_ux gate (SEO/metadata)
+METADATA_PATTERNS = [
+    r'\bgenerateMetadata\b',
+    r'\bexport\s+const\s+metadata\b',
 ]
 
 # Patient data keywords for case-insensitive path matching
@@ -362,6 +410,36 @@ def scan_content_for_secrets(diff_content):
     return False
 
 
+def scan_content_for_data_egress(diff_content):
+    """Scan diff content for data egress patterns (analytics, AI SDKs, external APIs).
+    
+    Returns True if any pattern matches.
+    """
+    all_lines = diff_content['added'] + diff_content['removed']
+    
+    for line in all_lines:
+        for pattern in DATA_EGRESS_PATTERNS:
+            if re.search(pattern, line, re.IGNORECASE):
+                return True
+    
+    return False
+
+
+def scan_content_for_metadata(diff_content):
+    """Scan diff content for SEO/metadata patterns.
+    
+    Returns True if any pattern matches.
+    """
+    all_lines = diff_content['added'] + diff_content['removed']
+    
+    for line in all_lines:
+        for pattern in METADATA_PATTERNS:
+            if re.search(pattern, line):
+                return True
+    
+    return False
+
+
 def check_gates(diff_files, diff_content, gates_config, declared_gates=None):
     """Check which gates the diff touches.
     
@@ -390,6 +468,20 @@ def check_gates(diff_files, diff_content, gates_config, declared_gates=None):
             touched_gates['auth_secrets'] = ['<content-scan: env vars or secrets detected>']
         elif '<content-scan: env vars or secrets detected>' not in touched_gates['auth_secrets']:
             touched_gates['auth_secrets'].append('<content-scan: env vars or secrets detected>')
+    
+    # Content-based check for data_egress
+    if scan_content_for_data_egress(diff_content):
+        if 'data_egress' not in touched_gates:
+            touched_gates['data_egress'] = ['<content-scan: analytics/AI SDK/external API detected>']
+        elif '<content-scan: analytics/AI SDK/external API detected>' not in touched_gates['data_egress']:
+            touched_gates['data_egress'].append('<content-scan: analytics/AI SDK/external API detected>')
+    
+    # Content-based check for ui_ux (metadata)
+    if scan_content_for_metadata(diff_content):
+        if 'ui_ux' not in touched_gates:
+            touched_gates['ui_ux'] = ['<content-scan: SEO/metadata detected>']
+        elif '<content-scan: SEO/metadata detected>' not in touched_gates['ui_ux']:
+            touched_gates['ui_ux'].append('<content-scan: SEO/metadata detected>')
     
     # Check declared gates if provided
     if declared_gates is not None:

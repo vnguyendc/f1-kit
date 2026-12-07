@@ -153,6 +153,136 @@ class ContentScanningTests(unittest.TestCase):
         self.assertFalse(scan_content_for_secrets(content))
 
 
+class DataEgressContentTests(unittest.TestCase):
+    """Test data egress content scanning (analytics, AI, external APIs)."""
+    
+    def test_posthog_capture(self):
+        """posthog.capture triggers data_egress."""
+        from check_gates import scan_content_for_data_egress
+        content = {
+            'added': ['posthog.capture("event", { property: value })'],
+            'removed': []
+        }
+        self.assertTrue(scan_content_for_data_egress(content))
+    
+    def test_gtag(self):
+        """gtag() triggers data_egress."""
+        from check_gates import scan_content_for_data_egress
+        content = {
+            'added': ['gtag("event", "conversion", {})'],
+            'removed': []
+        }
+        self.assertTrue(scan_content_for_data_egress(content))
+    
+    def test_analytics_sdks(self):
+        """Various analytics SDKs trigger."""
+        from check_gates import scan_content_for_data_egress
+        sdks = ['segment.track', 'mixpanel.track', 'amplitude.track', 'dataLayer.push', 
+                'Sentry.captureException', 'datadog.rum', 'hotjar.identify', 'clarity.identify']
+        for sdk in sdks:
+            content = {
+                'added': [f'{sdk}("data")'],
+                'removed': []
+            }
+            self.assertTrue(scan_content_for_data_egress(content), f'{sdk} should trigger')
+    
+    def test_vercel_analytics(self):
+        """@vercel/analytics import triggers."""
+        from check_gates import scan_content_for_data_egress
+        content = {
+            'added': ['import { Analytics } from "@vercel/analytics/react"'],
+            'removed': []
+        }
+        self.assertTrue(scan_content_for_data_egress(content))
+    
+    def test_ai_sdks(self):
+        """AI SDK calls trigger."""
+        from check_gates import scan_content_for_data_egress
+        sdks = ['openai.chat', 'anthropic.messages', 'generativeai.generateContent', 'bedrock.invoke']
+        for sdk in sdks:
+            content = {
+                'added': [f'const result = await {sdk}(prompt)'],
+                'removed': []
+            }
+            self.assertTrue(scan_content_for_data_egress(content), f'{sdk} should trigger')
+    
+    def test_ai_sdk_import(self):
+        """@ai-sdk import triggers."""
+        from check_gates import scan_content_for_data_egress
+        content = {
+            'added': ['import { generateText } from "@ai-sdk/openai"'],
+            'removed': []
+        }
+        self.assertTrue(scan_content_for_data_egress(content))
+    
+    def test_fetch_absolute_url(self):
+        """fetch with absolute URL triggers."""
+        from check_gates import scan_content_for_data_egress
+        content = {
+            'added': ['const res = await fetch("https://api.external.com/data")'],
+            'removed': []
+        }
+        self.assertTrue(scan_content_for_data_egress(content))
+    
+    def test_fetch_variable(self):
+        """fetch with variable triggers."""
+        from check_gates import scan_content_for_data_egress
+        content = {
+            'added': ['const res = await fetch(apiUrl)'],
+            'removed': []
+        }
+        self.assertTrue(scan_content_for_data_egress(content))
+    
+    def test_axios_calls(self):
+        """axios calls trigger."""
+        from check_gates import scan_content_for_data_egress
+        content = {
+            'added': ['axios.post(url, data)'],
+            'removed': []
+        }
+        self.assertTrue(scan_content_for_data_egress(content))
+    
+    def test_clean_internal_code(self):
+        """Internal code doesn't trigger."""
+        from check_gates import scan_content_for_data_egress
+        content = {
+            'added': ['const data = await db.query()', 'export function analyze() {}'],
+            'removed': []
+        }
+        self.assertFalse(scan_content_for_data_egress(content))
+
+
+class MetadataContentTests(unittest.TestCase):
+    """Test SEO/metadata content scanning."""
+    
+    def test_generate_metadata(self):
+        """generateMetadata function triggers ui_ux."""
+        from check_gates import scan_content_for_metadata
+        content = {
+            'added': ['export async function generateMetadata() {'],
+            'removed': []
+        }
+        self.assertTrue(scan_content_for_metadata(content))
+    
+    def test_metadata_export(self):
+        """export const metadata triggers ui_ux."""
+        from check_gates import scan_content_for_metadata
+        content = {
+            'added': ['export const metadata = { title: "Page" }'],
+            'removed': []
+        }
+        self.assertTrue(scan_content_for_metadata(content))
+    
+    def test_clean_code(self):
+        """Regular code doesn't trigger."""
+        from check_gates import scan_content_for_metadata
+        content = {
+            'added': ['const meta = { some: "data" }', 'function getData() {}'],
+            'removed': []
+        }
+        self.assertFalse(scan_content_for_metadata(content))
+
+
 class IntegrationTests(unittest.TestCase):
     """Integration tests with real git repos."""
     
@@ -361,6 +491,108 @@ class IntegrationTests(unittest.TestCase):
         result = self.run_check_gates('--merge-check')
         self.assertEqual(result.returncode, 0)
         self.assertIn('MERGE CHECK PASSED', result.stdout)
+    
+    def test_analytics_file_path(self):
+        """Analytics file path trips data_egress."""
+        self.commit_change(
+            'apps/annahealth-landing/src/lib/analytics.ts',
+            'export const analytics = {};'
+        )
+        result = self.run_check_gates()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('data_egress', result.stdout)
+    
+    def test_api_route_path(self):
+        """API route path trips data_egress."""
+        self.commit_change(
+            'apps/annahealth-landing/src/app/api/usage-count/route.ts',
+            'export async function GET() {}'
+        )
+        result = self.run_check_gates()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('data_egress', result.stdout)
+    
+    def test_posthog_capture_in_code(self):
+        """posthog.capture call trips data_egress via content scan."""
+        self.commit_change(
+            'apps/annahealth-landing/src/lib/tracking.ts',
+            'posthog.capture("event", { user: data });'
+        )
+        result = self.run_check_gates()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('data_egress', result.stdout)
+        self.assertIn('content-scan', result.stdout)
+    
+    def test_fetch_external_url(self):
+        """fetch with external URL trips data_egress."""
+        self.commit_change(
+            'apps/annahealth-landing/src/lib/api-client.ts',
+            'const res = await fetch("https://api.external.com/endpoint");'
+        )
+        result = self.run_check_gates()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('data_egress', result.stdout)
+        self.assertIn('content-scan', result.stdout)
+    
+    def test_openai_call(self):
+        """openai.chat call trips data_egress."""
+        self.commit_change(
+            'apps/api/src/lib/ai.ts',
+            'const completion = await openai.chat.completions.create({});'
+        )
+        result = self.run_check_gates()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('data_egress', result.stdout)
+    
+    def test_sitemap_file(self):
+        """Sitemap file trips ui_ux."""
+        self.commit_change(
+            'apps/annahealth-landing/src/app/sitemap.ts',
+            'export default function sitemap() { return []; }'
+        )
+        result = self.run_check_gates()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('ui_ux', result.stdout)
+    
+    def test_robots_file(self):
+        """robots.txt trips ui_ux."""
+        self.commit_change(
+            'apps/annahealth-landing/public/robots.txt',
+            'User-agent: *\nAllow: /'
+        )
+        result = self.run_check_gates()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('ui_ux', result.stdout)
+    
+    def test_opengraph_image(self):
+        """opengraph-image file trips ui_ux."""
+        self.commit_change(
+            'apps/annahealth-landing/src/app/opengraph-image.tsx',
+            'export default function Image() {}'
+        )
+        result = self.run_check_gates()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('ui_ux', result.stdout)
+    
+    def test_manifest_file(self):
+        """manifest.json trips ui_ux."""
+        self.commit_change(
+            'apps/annahealth-landing/public/manifest.json',
+            '{"name": "App"}'
+        )
+        result = self.run_check_gates()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('ui_ux', result.stdout)
+    
+    def test_generate_metadata_in_code(self):
+        """generateMetadata function trips ui_ux via content scan."""
+        self.commit_change(
+            'apps/annahealth-landing/src/app/about/page.tsx',
+            'export async function generateMetadata() { return { title: "About" }; }'
+        )
+        result = self.run_check_gates()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('ui_ux', result.stdout)
 
 
 if __name__ == '__main__':
