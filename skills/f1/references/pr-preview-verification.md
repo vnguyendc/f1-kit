@@ -22,7 +22,7 @@ Match the verification to the approved change. If no preview applies, record it 
 
 When hosted coverage is blocked, record the blocker and use the same candidate in an isolated or confirmed existing worktree. Check its SHA, dirty diff, build and configuration first; preserve unrelated files and services.
 
-Prefer a production build for deployment investigations. Record commands, build mode/ID, local URL, non-secret flag values, fixtures/stubs and their limitations. Rebuild after changing build-time flags. Use synthetic data in healthcare nonproduction. Do not put credentials, PHI or sensitive records in evidence.
+Prefer a production build for deployment investigations. Record commands, build mode/ID, local URL, non-secret flag values, fixtures/stubs and their limitations. Rebuild after changing build-time flags. Follow the [sensitive data policy](contract.md#sensitive-data) for all evidence.
 
 Exercise the same affected screens and interactions locally. Identify what fixtures cannot establish, such as hosted authentication, live APIs, persistence or provider integration. Label reused builds, prior test reports and previously checked viewports explicitly; a clean source tree alone does not prove an old build was regenerated. Stop temporary services created for the review.
 

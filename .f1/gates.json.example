@@ -1,0 +1,21 @@
+{
+  "_comment": "F1 Autopilot Gate Configuration",
+  "_description": "Gates are categories of changes that require human review. When auto_merge is false (default), all PRs stop for review. When true, PRs touching gated paths stop; others may auto-merge if all conditions are met.",
+  
+  "auto_merge": false,
+  
+  "_replace_defaults_comment": "Set to true to use ONLY your custom gates below. Default false extends the built-in defaults.",
+  "replace_defaults": false,
+  
+  "gates": {
+    "_comment_ui_ux": "Add custom UI/UX patterns here. These extend the defaults unless replace_defaults is true.",
+    "ui_ux": [
+      "**/landing/**/*.tsx"
+    ],
+    
+    "_comment_custom": "You can add custom gate categories",
+    "custom_gate": [
+      "**/custom/**/*"
+    ]
+  }
+}

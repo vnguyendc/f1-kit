@@ -43,7 +43,7 @@ Attach or embed relevant evidence directly in this PR for quick review:
 
 Label evidence with the tested commit, environment, route/scenario, and result.
 Use reviewer-accessible attachments or durable links; local filesystem paths
-alone are not accessible PR evidence. Remove secrets, PHI, and private data.
+alone are not accessible PR evidence. Follow the [sensitive data policy](contract.md#sensitive-data).
 If relevant evidence cannot be attached, state what is missing, why, and what
 was verified instead. For changes without visual/runtime artifacts, mark this
 section not applicable with a brief reason; do not fabricate evidence.

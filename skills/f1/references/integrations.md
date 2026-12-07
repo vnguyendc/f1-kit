@@ -8,6 +8,6 @@ When the task uses project records, resolve the actual project and available ser
 
 Use whichever tracker/wiki the project actually uses. An available task-steward skill may help, but is optional. Do not create duplicate trackers or require Obsidian or Linear for other projects. An inaccessible optional integration is a limitation, not permission to invent a replacement service or expand scope.
 
-Keep secrets, credentials, personal/patient records, and sensitive transcripts out of plans, logs, examples, and public artifacts. Summarize safe evidence. An issue status or sent request does not establish delivery or a real-world outcome.
+Follow the [sensitive data policy](contract.md#sensitive-data) for all project artifacts and integrations. An issue status or sent request does not establish delivery or a real-world outcome.
 
 Record meaningful decisions, blockers, verification results, and PR links. Keep open PRs in review and close work only after the applicable acceptance authority and actual criteria are satisfied. Sending external messages, scheduling, bulk edits, and unrelated cleanup require their own task authority.

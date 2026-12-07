@@ -46,4 +46,6 @@ Track the resulting commit and provider deployment. Check required CI, build, de
 
 Present the chosen mode, exact revision/branch, PR or deployment link, individual check outcomes, monitoring interval and observed health, smoke evidence, and any unresolved or unverified items. For PR delivery, include the preview's app/URL/SHA, hosted versus local coverage, fixture/build limitations, a timestamp, and an overall passed/partial/failed/blocked result; recheck the PR head and deployment identity before finalizing. Use authoritative PR state for merge claims. Distinguish PR ready for review, checks pending, deployment failed, and deployment verified.
 
-Ask the human to accept the result or choose a specific follow-up/recovery action. End the turn. Do not automatically close the issue, merge a PR, or start the next task.
+**Autopilot merge:** When running in [autopilot mode](../autopilot.md) and all merge conditions are met (see that document), merge the PR via `gh pr merge --merge --sha <exact-head-sha>` after CI is decided. Verify: `auto_merge: true` in config, all required checks green, zero gates touched (run `scripts/check_gates.py --base main` to confirm), and zero P0/P1 findings. Record residual findings in the PR body before merge. If any condition fails, stop and report which condition blocked the merge.
+
+Otherwise, ask the human to accept the result or choose a specific follow-up/recovery action. End the turn. Do not automatically close the issue, merge a PR, or start the next task.

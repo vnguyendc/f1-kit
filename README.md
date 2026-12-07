@@ -73,6 +73,29 @@ candidate and artifact access, then resume the next authorized action.
 
 F1 Work keeps related outputs attached to the same initiative and can leave a compact continuation in the existing task record. It does not start other sessions, migrate jobs, send campaigns, or activate automation implicitly. No tracker, wiki, private project skill, or fixed machine is required. Use `$f1` directly for focused development; simple standalone requests need no coordination record.
 
+## Autopilot mode
+
+```text
+$f1 --auto fix the user-search pagination bug. All CI must pass before merge.
+```
+
+[Autopilot mode](skills/f1/references/autopilot.md) runs the full delivery cycle hands-off: plan, implement, verify on the real UI/API, PR, watch CI, then merge when all conditions are met. It stops for human review when any gate trips: UI/UX changes, patient-data paths, auth/secrets, or deploy/infra. Configure gates in `.f1/gates.yml`; enable auto-merge explicitly per repository. See the [autopilot reference](skills/f1/references/autopilot.md) for details.
+
+**Configure gates:** Create `.f1/gates.json` in your repository root to customize which paths require human review. Example:
+
+```json
+{
+  "auto_merge": true,
+  "gates": {
+    "ui_ux": [
+      "**/landing/**/*.tsx"
+    ]
+  }
+}
+```
+
+Custom gates extend the defaults unless you set `"replace_defaults": true`. See [`.f1/gates.json.example`](.f1/gates.json.example) for complete default patterns and config options. The gate-check script (`scripts/check_gates.py`) verifies that declared gates match the actual diff before merge.
+
 ## Resolve PR conflicts
 
 ```text
